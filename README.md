@@ -26,9 +26,9 @@ builds it in Blender, and keeps fixing the picture until it stops looking like 3
 
 ## What you can make
 
-**A 28 second film: a pirate ship in a storm.** Click it to watch with sound.
+**A 28 second film: a pirate ship in a storm.** Turn the sound on.
 
-<p align="center"><a href="demos/storm-film.mp4"><img src="images/storm-film.webp" alt="A pirate ship in a storm, a 28 second film" width="100%"></a></p>
+https://github.com/user-attachments/assets/da0eab41-27a5-417a-b592-bbc2b27d844a
 
 <table>
   <tr>

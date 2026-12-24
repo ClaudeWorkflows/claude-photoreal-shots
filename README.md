@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/ClaudeWorkflows/claude-photoreal-shots/raw/main/photoreal-shot.zip"><img src="images/button-download.png" alt="Download the skill" height="52"></a>
   &nbsp;
-  <a href="https://www.youtube.com/@claudeworkflows"><img src="images/button-youtube.png" alt="Watch on YouTube" height="52"></a>
+  <a href="https://youtu.be/kpFBYwBBWuc"><img src="images/button-youtube.png" alt="Watch on YouTube" height="52"></a>
 </p>
 
 <h1 align="center">Photoreal 3D shots, made by Claude</h1>
@@ -29,6 +29,8 @@ builds it in Blender, and keeps fixing the picture until it stops looking like 3
 **A 28 second film: a pirate ship in a storm.** Turn the sound on.
 
 https://github.com/user-attachments/assets/da0eab41-27a5-417a-b592-bbc2b27d844a
+
+**[▶ Watch the full video: how I made this film, step by step](https://youtu.be/kpFBYwBBWuc)**
 
 <table>
   <tr>

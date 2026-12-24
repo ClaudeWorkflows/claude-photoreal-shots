@@ -16,12 +16,65 @@ builds it in Blender, and keeps fixing the picture until it stops looking like 3
 </p>
 
 <p align="center">
+  <a href="#what-you-can-make">Demos</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#set-it-up-once">Setup</a> ·
   <a href="#make-your-first-picture">First picture</a> ·
   <a href="PROMPTS.md">All prompts</a> ·
   <a href="https://www.youtube.com/@claudeworkflows">YouTube channel</a>
 </p>
+
+## What you can make
+
+**A 28 second film: a pirate ship in a storm.** Click it to watch with sound.
+
+<p align="center"><a href="demos/storm-film.mp4"><img src="images/storm-film.webp" alt="A pirate ship in a storm, a 28 second film" width="100%"></a></p>
+
+<table>
+  <tr>
+    <td width="33%"><a href="images/gallery/ship-front.jpg"><img src="images/gallery/ship-front.jpg" alt="Over the wave" width="100%"></a></td>
+    <td width="33%"><a href="images/gallery/ship-splash.jpg"><img src="images/gallery/ship-splash.jpg" alt="The big splash" width="100%"></a></td>
+    <td width="33%"><a href="images/gallery/ship-behind.jpg"><img src="images/gallery/ship-behind.jpg" alt="From behind" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Over the wave</b></td>
+    <td align="center"><b>The big splash</b></td>
+    <td align="center"><b>From behind</b></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="images/gallery/ship-side.jpg"><img src="images/gallery/ship-side.jpg" alt="Through the water" width="100%"></a></td>
+    <td width="33%"><a href="images/gallery/ship-lightning.jpg"><img src="images/gallery/ship-lightning.jpg" alt="Lightning" width="100%"></a></td>
+    <td width="33%"><a href="images/gallery/ship-flag.jpg"><img src="images/gallery/ship-flag.jpg" alt="The flag" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Through the water</b></td>
+    <td align="center"><b>Lightning</b></td>
+    <td align="center"><b>The flag</b></td>
+  </tr>
+</table>
+
+**Single pictures**
+
+<table>
+  <tr>
+    <td width="50%"><a href="images/gallery/lantern.jpg"><img src="images/gallery/lantern.jpg" alt="An old lantern in a misty forest" width="100%"></a></td>
+    <td width="50%"><a href="images/gallery/hypercar.jpg"><img src="images/gallery/hypercar.jpg" alt="A red hypercar in a rainy square" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>An old lantern in a misty forest</b></td>
+    <td align="center"><b>A red hypercar in a rainy square</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="images/gallery/katana.jpg"><img src="images/gallery/katana.jpg" alt="A katana in a windy field" width="100%"></a></td>
+    <td width="50%"><a href="images/gallery/mountains.jpg"><img src="images/gallery/mountains.jpg" alt="Himalaya at golden hour" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>A katana in a windy field</b></td>
+    <td align="center"><b>Himalaya at golden hour</b></td>
+  </tr>
+</table>
+
+The lantern came out of this skill, from one sentence. The film and the other pictures were made with the same steps before I turned them into a skill.
 
 ## How it works
 
@@ -94,4 +147,4 @@ New Claude workflows every week, shown step by step. If this skill helped you, s
 
 Made a picture with it? Tell me about it in the comments there. I'd love to see it.
 
-<sub>Free to use, change and share under the <a href="LICENSE">MIT License</a>.</sub>
+<sub>Free to use, change and share under the <a href="LICENSE">MIT License</a>. Car model: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Storm photo: Daniel Lerman on Unsplash. Other models and light: Poly Haven.</sub>

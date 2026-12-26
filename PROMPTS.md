@@ -51,9 +51,3 @@ Put every hit on the exact picture where I see it.
 Let the music rise before each big moment and calm down after it.
 No jerks: every shot should flow into the next one.
 ```
-
-## 8. Take it to space
-```
-Use the photoreal-shot skill. Make me a lighthouse on a small moon, with a black hole rising behind it.
-Bolt the camera to the ground, and let the glowing gas be the only strong light.
-```

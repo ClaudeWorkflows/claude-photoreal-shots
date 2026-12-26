@@ -1,4 +1,4 @@
-"""Space for shot.py: a black hole with really bent light, sharp little stars, a small round moon, one lamp.
+"""Space for shot.py: a black hole with really bent light, planets with rings, sharp little stars, a small round moon, one lamp.
 
 A scene file imports it next to shot.py:
   import shot as s, space
@@ -315,6 +315,164 @@ def turned(profile, material, sides=96, at=(0, 0, 0)):
     return o
 
 
+# ---------------------------------------------------------------- a planet with rings
+class Planet:
+    """turn, up: where its middle stands, in degrees. wide: how many degrees of the view the globe fills (without the rings).
+    tilt: how far we are above the rings, 5 to 15 looks best. roll: the whole planet tipped sideways.
+    colours: dark band, light band, haze at the edge. rings: (inner, outer) in planet sizes, or None.
+    dusk: how softly day turns into night.
+    crescent: a film trick, the light on the globe comes this many degrees more from our side, so that the bright edge is wider.
+    night: how much of the side that faces away from the gas can be seen (weak cold light behind the camera)."""
+
+    def __init__(self, turn=-14., up=-6., wide=44., tilt=9., roll=-14., rings=(1.28, 2.35), night=.05, spin=.6, through=True, dusk=.1, crescent=22.,
+                 colours=((.13, .20, .29), (.70, .64, .55), (.26, .52, 1.)), seed=4):
+        self.turn, self.up, self.wide, self.tilt, self.roll, self.rings = turn, up, wide, tilt, roll, rings
+        self.through, self.crescent, self.night, self.spin, self.dusk, self.seed = through, crescent, night, spin, dusk, seed
+        self.dark, self.pale, self.haze = (np.array(c, np.float32) for c in colours)
+        r = np.random.default_rng(seed)
+        # the clouds: bands of latitude, pulled into swirls where two bands slide past each other
+        H, W = 2048, 6144
+        lat = np.linspace(-1, 1, H)
+        soft = lambda a, k: np.convolve(np.pad(a, 200, 'edge'), np.exp(-.5 * (np.arange(-150, 151) / k) ** 2), 'same')[200:-200]
+        line = lambda k: (lambda q: q / q.std())(soft(r.normal(0, 1, H), k * 1.33))
+        band = .9 * line(46) + .6 * line(20) + .32 * line(8) + .16 * line(3)
+        flow = (lambda q: q / np.abs(q).max())(np.gradient(soft(band, 6)))
+        n = lambda sy, sx: (lambda q: q / q.std())(_blur(r.normal(0, 1, (H, W)).astype(np.float32), sy, sx))
+        y, x = np.mgrid[:H, :W].astype(np.float32)
+        curl = 8 * n(12, 60) + 5 * n(5.5, 24) + 3 * n(2.6, 10) + 1.6 * n(1.3, 4.5)
+        strong = (.25 + np.abs(flow))[:, None].astype(np.float32)
+        t = np.repeat(band[:, None].astype(np.float32), W, 1) + .13 * n(1.5, 70) + .12 * n(3.5, 32) + .10 * n(1.2, 7) * strong * 2
+        t = _pick(t, y + curl * strong * 1.5, x + 52 * n(18, 75) * strong, True)
+        self.clouds = 1 / (1 + np.exp(-1.45 * t)).astype(np.float32)
+        # the rings: thousands of thin ones, a few empty gaps
+        k = 6000
+        v = np.linspace(0, 1, k)
+        long = lambda w: (lambda q: q / q.std())(np.convolve(np.pad(r.normal(0, 1, k), 3000, 'wrap'), np.exp(-.5 * (np.arange(-int(4 * w), int(4 * w) + 1) / w) ** 2), 'same')[3000:-3000])
+        q = .75 * long(420) + .6 * long(130) + .5 * long(38) + .42 * long(12) + .34 * long(4)
+        tau = np.exp(.8 * q - .35)
+        step = lambda a, b: 1 / (1 + np.exp(np.clip(-(v - a) / b, -60, 60)))
+        tau *= step(.02, .006) * (1 - step(.985, .003)) * (.12 + .88 * step(.2, .012))    # a thin veil inside, a sharp end outside
+        for at, w, keep in ((.615, .021, .03), (.655, .006, .2), (.874, .0045, .01), (.36, .003, .1), (.952, .0016, .02)):
+            tau *= 1 - (1 - keep) * (step(at - w, .0012) - step(at + w, .0012))
+        self.tau = np.minimum(tau, 3.2).astype(np.float32)
+        warm = soft(r.normal(0, 1, k), 60)
+        self.tone = (1 + .13 * np.clip(warm / warm.std(), -2, 2)).astype(np.float32)
+        self.sum = np.concatenate([[0], np.cumsum(self.tau, dtype=np.float64)]) / k
+        g = .7 * n(1.2, 9) + .6 * n(3, 30) + .5 * n(9, 90)                                 # clumps of ice, seen only close by
+        self.clumps = (g / g.std()).astype(np.float32)
+
+    def frame(self):
+        t, u = math.radians(self.turn), math.radians(self.up)
+        c = np.array([math.sin(t) * math.cos(u), math.cos(t) * math.cos(u), math.sin(u)])
+        right = np.cross(c, [0, 0, 1.]); right /= np.linalg.norm(right)
+        top = np.cross(right, c)
+        a, b = math.radians(self.roll), math.radians(self.tilt)
+        axis = (top * math.cos(a) + right * math.sin(a)) * math.cos(b) - c * math.sin(b)
+        return c / math.sin(math.radians(self.wide) / 2), axis                          # its middle, one unit is the size of the globe
+
+    def over(self, d, back, sun, glow, seconds, dot):
+        """Lay the planet over the sky. d: directions (n, 3), back: light behind it, sun: direction of the gas, glow: its colour,
+        dot: how wide one ray is."""
+        C, N = self.frame()
+        C, N, L = C.astype(np.float32), N.astype(np.float32), np.asarray(sun, np.float32)
+        ease = lambda x, s: s * np.logaddexp(0, x / s)                                    # the lamp is wide, so day fades softly into night
+        up = np.array([0, 0, 1.], np.float32)
+        X = np.cross(N, up); X /= np.linalg.norm(X); Y = np.cross(N, X)
+        mid = d @ C
+        far2 = float(C @ C)
+        b2 = np.maximum(far2 - mid * mid, 0)                                               # how close the ray passes to the middle, squared
+        b = np.sqrt(b2)
+        out = back.copy()
+        # ---- the globe
+        c = C / np.linalg.norm(C)
+        side = L - (L @ c) * c
+        g = min(math.acos(min(max(float(L @ c), -1), 1)) + math.radians(self.crescent), 2.6)
+        S = (c * math.cos(g) + side / (np.linalg.norm(side) + 1e-6) * math.sin(g)).astype(np.float32)
+        hit = (b < 1) & (mid > 0)
+        t = np.full(len(d), np.inf, np.float32)
+        t[hit] = mid[hit] - np.sqrt(1 - b2[hit])
+        p = d[hit] * t[hit][:, None] - C
+        mu, day = np.maximum(-(p * d[hit]).sum(1), 0), p @ S
+        lat, lon = np.clip(p @ N, -1, 1), np.arctan2(p @ Y, p @ X)
+        H, W = self.clouds.shape
+        c = _pick(self.clouds, (lat + 1) / 2 * (H - 1), (lon / 6.2831853 + .5) * W + seconds * self.spin * W / 360, True)[:, None]
+        skin = self.dark * (1 - c) + self.pale * c
+        light = ease(day, self.dusk)
+        if self.rings:                                                                     # the thin shadows of the rings on the clouds
+            q = -(p @ N) / (S @ N if abs(S @ N) > .02 else .02)
+            r = np.linalg.norm(p + q[:, None] * S, axis=1)
+            light = light * np.where(q > 0, np.exp(-self._tau(r) / max(abs(float(S @ N)), .12)), 1)
+        thick = 1 - np.exp(-.10 / (mu + .035))                                             # haze: more of it towards the edge
+        col = skin * light[:, None] * glow * 1.5 * (.35 + .65 * mu[:, None] ** .4)
+        col += thick[:, None] * self.haze * glow * (ease(day + .06, .05) * .9)[:, None]
+        shine = np.exp(-((np.abs(lat) - .30) / .34) ** 2) if self.rings else 0 * lat       # bright rings light up the night side a little
+        away = np.maximum(p @ (-C / np.linalg.norm(C) * .8 + X * .6), 0)
+        col += skin * self.night * (1.6 * away[:, None] * np.array([.50, .74, 1.]) + .45 * np.asarray(shine)[:, None] * glow) * (mu[:, None] ** .35)
+        out[hit] = col
+        # ---- the air around the edge, very bright where the gas stands right behind it
+        rim = ~hit & (b < 1.09) & (mid > 0)
+        n = d[rim] * mid[rim][:, None] - C
+        h = b[rim] - 1
+        lit = ease((n @ S) / b[rim] + .10, .07) / (1 + np.exp(-((n @ N) / b[rim] + (.10 if self.rings else 9)) / .05))   # the rings keep the light away below them
+        near = np.exp(-(1 - np.clip(d[rim] @ L, -1, 1)) / .10)
+        a = np.exp(-h / .0042) * .85
+        g = (np.exp(-h / .0042) * (.6 + 3.5 * near) + .05 * np.exp(-h / .016) * (.4 + 2 * near)) * lit
+        out[rim] = out[rim] * (1 - a)[:, None] + g[:, None] * (self.haze * .88 + .12) * glow
+        # ---- the rings
+        if self.rings:
+            dn = d @ N
+            s = (C @ N) / np.where(np.abs(dn) < 1e-6, 1e-6, dn)
+            ok = np.nonzero((s > 0) & (s < t) & (s < 40))[0]
+            q = d[ok] * s[ok][:, None] - C
+            r = np.linalg.norm(q, axis=1)
+            near = 2.2 * s[ok] * dot / (np.abs(dn[ok]) + .004)                                    # a soft edge needs a little room
+            keep = (r > self.rings[0] - near) & (r < self.rings[1] + near)
+            ok, q, r = ok[keep], q[keep], r[keep]
+            m, m0 = np.abs(dn[ok]) + .004, abs(float(L @ N)) + .05
+            flat = d[ok] - dn[ok][:, None] * N
+            cos = (flat * q).sum(1) / (np.linalg.norm(flat, axis=1) * r)
+            wide = 2.2 * s[ok] * dot * np.sqrt((cos / m) ** 2 + 1 - cos * cos)                    # far away one dot covers many thin rings
+            tau = self._tau(r, wide)
+            size = np.clip(1.3 - wide / .009, 0, 1)                                           # clumps fade out before they get smaller than a dot
+            h2, w2 = self.clumps.shape
+            around = (np.arctan2(q @ Y, q @ X) / 6.2831853 - seconds * .0006 * r ** -1.5) * 9
+            tau = tau * np.exp(.11 * size * _pick(self.clumps, (r * .9 % 1) * (h2 - 2), around * w2, True))
+            tone = np.interp((r - self.rings[0]) / (self.rings[1] - self.rings[0]), np.linspace(0, 1, len(self.tone)), self.tone).astype(np.float32)
+            m = m + .02
+            clear = np.exp(-tau / m)
+            same = not self.through and (L @ N) * -(C @ N) > 0                             # do we see the side that the gas lights?
+            if same:
+                back_light = m0 / (m + m0) * (1 - np.exp(-tau * (1 / m + 1 / m0)))
+            else:
+                back_light = m0 / np.maximum(np.abs(m - m0), .02) * np.abs(clear - np.exp(-tau / m0))
+            ahead = np.clip(d[ok] @ L, -1, 1)
+            dust = .16 + 3.2 * np.exp(-(1 - ahead) / .05) + 1.0 * np.exp(-(1 - ahead) / .28)   # ice dust glows when the light is behind it
+            along = q @ L
+            miss = np.sqrt(np.maximum(r * r - along * along, 0))
+            shade = np.where(along < 0, 1 / (1 + np.exp(-(miss - 1) / .035)), 1)             # the shadow of the globe on the rings
+            ice = np.array([.90, .77, .62], np.float32) * tone[:, None]
+            lum = (back_light * dust * (.012 + shade))[:, None] * ice * glow
+            lum += (self.night * .35 * (1 - clear))[:, None] * ice * np.array([.62, .78, 1.], np.float32)
+            out[ok] = out[ok] * clear[:, None] + lum
+        return out
+
+    def _tau(self, r, wide=.002):
+        a, b = self.rings
+        v, w = (r - a) / (b - a), np.maximum(wide / (b - a), 1 / len(self.tau))
+        k = np.linspace(0, 1, len(self.sum))
+        return ((np.interp(v + w / 2, k, self.sum) - np.interp(v - w / 2, k, self.sum)) / w).astype(np.float32)
+
+
+_planet = None
+
+
+def planet(**settings):
+    """A big planet with rings between us and the black hole. Everything in Planet can be set here and changed while it moves."""
+    global _planet
+    _planet = Planet(**settings)
+    return _planet
+
+
 # ---------------------------------------------------------------- pictures
 def _background(width, height, seconds):
     """Stars and the black hole exactly as the camera sees them, sharp to the last dot."""
@@ -356,6 +514,18 @@ def _background(width, height, seconds):
             light += _pick(pic, oy, ox) / m ** 2
             through += _pick(clear, oy, ox) / m ** 2
     out[ins] = out[ins] * through[:, None] + light
+    if _planet:
+        # a planet has razor thin lines: five rays for every dot, never at the same place in two dots
+        lum = pic.reshape(-1, 3).mean(0)
+        glow = ((lum / lum.max()) ** .72 * _sky.light).astype(np.float32)            # our eyes get used to orange light
+        e, dots, rand = k / width, np.zeros_like(out), np.random.default_rng(3)
+        ja, jb = (rand.random(d.shape[:2] + (1,), np.float32) for _ in 'ab')
+        for i in range(5):
+            a, b = (i / 5 + ja) % 1 - .5, (i * 2 % 5 / 5 + jb) % 1 - .5
+            v = (d + a * 2 * e * R[:, 0].astype(np.float32) + b * 2 * e * R[:, 1].astype(np.float32)).reshape(-1, 3)
+            v /= np.linalg.norm(v, axis=1, keepdims=True)
+            dots += _planet.over(v, out.reshape(-1, 3), f, glow, seconds, 1.2 * e).reshape(out.shape) / 5
+        out = dots
     return out
 
 

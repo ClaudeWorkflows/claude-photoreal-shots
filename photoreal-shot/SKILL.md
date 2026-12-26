@@ -1,6 +1,6 @@
 ---
 name: photoreal-shot
-description: Makes a photorealistic 3D picture or short film shot in Blender from one sentence, such as "an old lantern glowing in a misty forest", "a pirate ship in a storm" or "a lighthouse on a small moon with a black hole behind it": plan, real photo light, ready-made models, honest review of its own pictures, movement, sound. Use for any realistic 3D render, product shot, landscape, space or cinematic scene.
+description: Makes a photorealistic 3D picture or short film shot in Blender from one sentence, such as "an old lantern glowing in a misty forest", "a pirate ship in a storm" or "a ringed planet drifting in front of a black hole": plan, real photo light, ready-made models, honest review of its own pictures, movement, sound. Use for any realistic 3D render, product shot, landscape, space or cinematic scene.
 ---
 # Photoreal shot
 
@@ -57,20 +57,21 @@ blender -b --factory-startup -P scripts/finish.py -- my-shot/renders/a
 Start at 640 wide. Get these right in this order, because each one hides the next: direction of light, size and distance, contact with the ground, surfaces, small details.
 
 ### In space
-There is no all-round photo of a black hole, so `scripts/space.py` makes the sky and the light. It needs nothing installed.
+Space scenes follow the same steps. The one difference is that there is no all-round photo to use as the light, so `scripts/space.py` makes the sky and the lamp. It needs nothing installed.
 
 | Call | What it does |
 |---|---|
 | `BlackHole(wide, tilt)` | a black hole whose gravity really bends the light of the gas around it. tilt: 6 is almost from the side, the famous look |
 | `sky(hole, turn, up, lean, light)` | black space, tiny stars, and the glowing gas as the lamp. A little lean looks better than a flat disc |
+| `planet(turn, up, wide, tilt, roll, colours, rings)` | a giant planet with clouds, a thin bright edge of air, and rings that throw shadows. `rings=None` leaves them out |
 | `moon(folder, radius)` | scanned ground on a small round world, so the horizon is close and bends away |
 | `turned(profile, material)` | towers, tanks, domes and columns, from half of their outline |
 | `render(update, every)` | instead of the one in `shot.py`: with a camera that stands still, only the sky is new in every picture. About ten times faster |
 
-`examples/lighthouse_on_moon.py` uses all of them. Three habits make space look filmed:
+`examples/ringed_planet.py` shows how they fit together. Three habits make space look filmed:
 
 - **Bolt the camera onto something.** Put it on the hull, on a wing or low on the ground, with a piece of that thing close to the lens. A camera that flies around a ship looks like a game.
-- **One lamp.** The gas lights everything, warm and from one side. Add at most one very weak cold star behind the camera, so that the dark side is not a black hole in the picture.
+- **One lamp, and it stands behind the subject.** A thin bright edge and a dark side look far more real than a planet that is lit from the front. Let a very weak cold light show the rest.
 - **Keep the dark.** Space is black, stars are tiny, and there is no haze.
 
 Look for the real thing first: NASA offers free 3D models of real spacecraft. Name NASA as the source, and never show its logo or suggest that it supports the film.

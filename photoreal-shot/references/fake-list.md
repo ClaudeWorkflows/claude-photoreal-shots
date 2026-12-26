@@ -22,3 +22,4 @@
 | Spaceship looks like a game | Camera flies around it, light from everywhere | Bolt the camera on, one lamp from one side |
 | Stars look like snow | Too big, too bright, too even | Tiny points, a few brighter ones, less than you think |
 | Rocks cannot be seen on the ground | The model is only a few centimetres wide | Print its size, then set `size` in `scatter` |
+| Planet looks like a painted ball | Lit from the front, soft clouds, white rings | Light from behind, sharp torn bands of cloud, rings in which dense parts are dark and thin parts glow |

@@ -185,15 +185,16 @@ def thin_glass(o, dirt=.12):
     return done
 
 
-def surface(folder, metres=2., wet=0., dark=1., bump=1.):
-    """Material from a downloaded texture folder. metres: size of one repeat. wet: 0 dry to 1 puddles in the low parts."""
+def surface(folder, metres=2., wet=0., dark=1., bump=1., tint=None, on='Object'):
+    """Material from a downloaded texture folder. metres: size of one repeat. wet: 0 dry to 1 puddles in the low parts.
+    tint: a colour painted over it. on: 'UV' for walls, towers and other upright things, 'Object' for ground."""
     m = bpy.data.materials.new(os.path.basename(folder))
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     b = _principled(m)
     co, sc = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeMapping')
     sc.inputs['Scale'].default_value = (1 / metres,) * 3
-    l.new(co.outputs['Object'], sc.inputs[0])
+    l.new(co.outputs[on], sc.inputs[0])
 
     def tex(short, data):
         f = next((os.path.join(folder, x) for x in sorted(os.listdir(folder)) if x.startswith(short + '.')), None)
@@ -215,7 +216,12 @@ def surface(folder, metres=2., wet=0., dark=1., bump=1.):
         rg.inputs['To Min'].default_value, rg.inputs['To Max'].default_value = dark * (1 - .3 * wet) * .72, dark * (1 - .3 * wet) * 1.18
         mul = n.new('ShaderNodeMix'); mul.data_type, mul.blend_type = 'RGBA', 'MULTIPLY'; mul.inputs[0].default_value = 1
         l.new(noise.outputs[0], rg.inputs[0]); l.new(col.outputs[0], mul.inputs[6]); l.new(rg.outputs[0], mul.inputs[7])
-        l.new(mul.outputs[2], b.inputs['Base Color'])
+        last = mul.outputs[2]
+        if tint:
+            paint = n.new('ShaderNodeMix'); paint.data_type, paint.blend_type = 'RGBA', 'MULTIPLY'
+            paint.inputs[0].default_value, paint.inputs[7].default_value = 1, (*tint, 1)
+            l.new(last, paint.inputs[6]); last = paint.outputs[2]
+        l.new(last, b.inputs['Base Color'])
     if rough:
         if wet and height:
             low = n.new('ShaderNodeMapRange')

@@ -15,3 +15,10 @@
 | Specks of colour | Reflections of tiny bright lamps | Hide the lamp glass from reflections |
 | Picture is far too dark or grey | Sky picture read with the wrong colour setting | Load it as linear colour |
 | Loop or seam in motion | Randomness chosen again for each frame | Choose it once, before anything is hidden or culled |
+| Black hole looks like a sticker | Flat rings painted around a black circle | There is one disc of gas. Let the light bend, so that its back shows above and below (`space.py`) |
+| Gas looks like a vinyl record | Fine round grooves everywhere | Fewer lines, more torn clouds, soft edges inside and outside |
+| Thin ring of light looks like a string of beads | It is thinner than a pixel | Look at it at 400 percent. Use more rays there and smooth it along the ring, never across it |
+| Metal looks new and plastic | One clean colour, one roughness | Stains, small dents and uneven shine, stronger near the lens |
+| Spaceship looks like a game | Camera flies around it, light from everywhere | Bolt the camera on, one lamp from one side |
+| Stars look like snow | Too big, too bright, too even | Tiny points, a few brighter ones, less than you think |
+| Rocks cannot be seen on the ground | The model is only a few centimetres wide | Print its size, then set `size` in `scatter` |

@@ -1,6 +1,6 @@
 ---
 name: photoreal-shot
-description: Makes a photorealistic 3D picture or short film shot in Blender from one sentence, such as "an old lantern glowing in a misty forest" or "a pirate ship in a storm": plan, real photo light, ready-made models, honest review of its own pictures, movement, sound. Use for any realistic 3D render, product shot, landscape or cinematic scene.
+description: Makes a photorealistic 3D picture or short film shot in Blender from one sentence, such as "an old lantern glowing in a misty forest", "a pirate ship in a storm" or "a lighthouse on a small moon with a black hole behind it": plan, real photo light, ready-made models, honest review of its own pictures, movement, sound. Use for any realistic 3D render, product shot, landscape, space or cinematic scene.
 ---
 # Photoreal shot
 
@@ -56,6 +56,25 @@ blender -b --factory-startup -P scripts/finish.py -- my-shot/renders/a
 
 Start at 640 wide. Get these right in this order, because each one hides the next: direction of light, size and distance, contact with the ground, surfaces, small details.
 
+### In space
+There is no all-round photo of a black hole, so `scripts/space.py` makes the sky and the light. It needs nothing installed.
+
+| Call | What it does |
+|---|---|
+| `BlackHole(wide, tilt)` | a black hole whose gravity really bends the light of the gas around it. tilt: 6 is almost from the side, the famous look |
+| `sky(hole, turn, up, lean, light)` | black space, tiny stars, and the glowing gas as the lamp. A little lean looks better than a flat disc |
+| `moon(folder, radius)` | scanned ground on a small round world, so the horizon is close and bends away |
+| `turned(profile, material)` | towers, tanks, domes and columns, from half of their outline |
+| `render(update, every)` | instead of the one in `shot.py`: with a camera that stands still, only the sky is new in every picture. About ten times faster |
+
+`examples/lighthouse_on_moon.py` uses all of them. Three habits make space look filmed:
+
+- **Bolt the camera onto something.** Put it on the hull, on a wing or low on the ground, with a piece of that thing close to the lens. A camera that flies around a ship looks like a game.
+- **One lamp.** The gas lights everything, warm and from one side. Add at most one very weak cold star behind the camera, so that the dark side is not a black hole in the picture.
+- **Keep the dark.** Space is black, stars are tiny, and there is no haze.
+
+Look for the real thing first: NASA offers free 3D models of real spacecraft. Name NASA as the source, and never show its logo or suggest that it supports the film.
+
 ## 5. The three fakes
 This step makes the difference, so do it at least four times, and more if the picture still gains from it.
 
@@ -74,5 +93,12 @@ Time one picture of each shot, the third one and not the first, and tell the per
 
 ## 7. Sound, only for films
 Build it in layers: the place, the subject, then the hits, each on the exact picture where it is seen. Use the sound connector the person has, or ask them for files, and note the licence.
+
+People stay when eye and ear pull together, so plan the feeling before the sounds. Draw one line for the whole film, from calm to tense and back, and let both follow it:
+
+- **A pulse.** A heartbeat, a clock or a low drum that speeds up before the big moment and slows down after it.
+- **Rise, then hold back.** The music swells just before a reveal and goes almost silent on it, so that the picture lands.
+- **No jerks.** Let the sound of the next shot start half a second before the picture changes, and let shots melt into each other where the mood stays the same. Keep a hard cut for the one moment that should shock.
+- **Voices win.** When someone speaks, turn the music down, never the voice up.
 
 Deliver the best still or the video, and `sources.md`.

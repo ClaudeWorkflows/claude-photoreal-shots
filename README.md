@@ -55,6 +55,27 @@ https://github.com/user-attachments/assets/da0eab41-27a5-417a-b592-bbc2b27d844a
   </tr>
 </table>
 
+**New: space.** The skill can now make a black hole that bends the light around it, small moons and a camera that is bolted on.
+
+<table>
+  <tr>
+    <td colspan="2"><a href="images/gallery/moon-lighthouse.jpg"><img src="images/gallery/moon-lighthouse.jpg" alt="A lighthouse on a small moon, with a black hole rising behind it" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>A lighthouse on a small moon, with a black hole rising behind it</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="images/gallery/station-mast.jpg"><img src="images/gallery/station-mast.jpg" alt="On the mast of a space station" width="100%"></a></td>
+    <td width="50%"><a href="images/gallery/station-panels.jpg"><img src="images/gallery/station-panels.jpg" alt="Beside the solar panels" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>On the mast</b></td>
+    <td align="center"><b>Beside the solar panels</b></td>
+  </tr>
+</table>
+
+<sub>The two lower pictures are from my short film Still Falling. Space station 3D model: NASA.</sub>
+
 **Single pictures**
 
 <table>
@@ -76,7 +97,7 @@ https://github.com/user-attachments/assets/da0eab41-27a5-417a-b592-bbc2b27d844a
   </tr>
 </table>
 
-The lantern came out of this skill, from one sentence. The film and the other pictures were made with the same steps before I turned them into a skill.
+The lantern and the lighthouse came out of this skill. The films and the other pictures were made with the same steps before I turned them into a skill.
 
 ## How it works
 
@@ -113,6 +134,12 @@ Pick **Claude Opus 5.6**, start a new chat, and write:
 Use the photoreal-shot skill. Make me an old lantern, glowing on a tree stump in a misty forest.
 ```
 
+Or take it to space:
+
+```
+Use the photoreal-shot skill. Make me a lighthouse on a small moon, with a black hole rising behind it.
+```
+
 Then change the sentence to your own idea. Every other prompt is in **[PROMPTS.md](PROMPTS.md)**.
 
 ## Get a better result
@@ -133,7 +160,7 @@ Then change the sentence to your own idea. Every other prompt is in **[PROMPTS.m
 
 **Can it make videos?** Yes. It tests four small seconds first, then renders the long version while you sleep.
 
-**Where do the models come from?** From [Poly Haven](https://polyhaven.com), where everything is free for any use. You can bring your own models and photos too.
+**Where do the models come from?** From [Poly Haven](https://polyhaven.com), where everything is free for any use. The black hole is calculated, so there is nothing to download for it. You can bring your own models and photos too.
 
 **Do I have to know Blender?** No. Claude runs it in the background.
 
